@@ -12,6 +12,7 @@ from .browser import SessionExpired, interactive_login, open_context, open_porta
 from .crawl import list_files
 from .report import format_tree
 from .scraper import find_courses, find_files, parse_links
+from .store import Store
 
 
 def cmd_login(conf: cfg.Config, _args) -> int:
@@ -66,7 +67,13 @@ def cmd_discover(conf: cfg.Config, _args) -> int:
 def cmd_list(conf: cfg.Config, _args) -> int:
     with open_context() as ctx:
         files = list_files(ctx, conf)
-    print(format_tree(files))
+    store = Store(cfg.DB_PATH)
+    try:
+        pending = {f.url: ("not downloaded" if store.get(f.url) is None else "changed on Scientia")
+                   for f in files if store.needs_download(f)}
+    finally:
+        store.close()
+    print(format_tree(files, pending))
     return 0
 
 

@@ -31,26 +31,37 @@ def format_report(items: list[Downloaded], failures: int, root: Path) -> str:
     return "\n".join(lines)
 
 
-def format_tree(entries: list[FileEntry]) -> str:
-    """Module -> category -> file tree, in the order Scientia lists them."""
-    tree: dict[str, dict[str, list[str]]] = {}
+def format_tree(entries: list[FileEntry], pending: dict[str, str] | None = None) -> str:
+    """Module -> category -> file tree, in the order Scientia lists them.
+
+    `pending` maps a file URL to a marker (e.g. "not downloaded") shown after its name.
+    """
+    pending = pending or {}
+    tree: dict[str, dict[str, list[FileEntry]]] = {}
     for e in entries:
-        tree.setdefault(e.course, {}).setdefault(e.section, []).append(e.name)
+        tree.setdefault(e.course, {}).setdefault(e.section, []).append(e)
 
     lines: list[str] = []
     for course, sections in tree.items():
-        count = sum(len(names) for names in sections.values())
-        lines.append(f"{course} ({count} file{'s' if count != 1 else ''})")
-        for i, (section, names) in enumerate(sections.items()):
+        count = sum(len(files) for files in sections.values())
+        waiting = sum(f.url in pending for files in sections.values() for f in files)
+        extra = f", {waiting} not downloaded" if waiting else ""
+        lines.append(f"{course} ({count} file{'s' if count != 1 else ''}{extra})")
+        for i, (section, files) in enumerate(sections.items()):
             last_section = i == len(sections) - 1
             if section:
                 lines.append(f"{'└── ' if last_section else '├── '}{section}")
                 indent = "    " if last_section else "│   "
             else:
                 indent = ""
-            for j, name in enumerate(names):
-                lines.append(f"{indent}{'└── ' if j == len(names) - 1 else '├── '}{name}")
+            for j, f in enumerate(files):
+                mark = f"  [{pending[f.url]}]" if f.url in pending else ""
+                lines.append(f"{indent}{'└── ' if j == len(files) - 1 else '├── '}{f.name}{mark}")
         lines.append("")
-    n = len(entries)
-    lines.append(f"{n} file{'s' if n != 1 else ''}")
-    return "\n".join(lines)
+    n, waiting = len(entries), sum(e.url in pending for e in entries)
+    total = f"{n} file{'s' if n != 1 else ''}"
+    if waiting:
+        total += f", {waiting} not downloaded yet. Run `scientia check` to download them."
+    else:
+        total += ", all downloaded."
+    return "\n".join(lines + [total])
