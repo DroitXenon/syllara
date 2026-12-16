@@ -86,3 +86,13 @@ def test_in_page_login_form_counts_as_expired_session(site, tmp_path, monkeypatc
     conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", notify="none")
     assert check.run(conf, db_path=tmp_path / "state.db") == 2
     assert not (tmp_path / "Scientia").exists()
+
+
+def test_cli_module_args_override_configured_courses(monkeypatch):
+    from syllara import cli, config
+
+    seen = {}
+    monkeypatch.setattr(config, "load", lambda: Config(base_url="https://x", courses=["70017", "70028"]))
+    monkeypatch.setattr(check, "run", lambda conf, **kw: seen.setdefault("courses", conf.courses) and 0)
+    cli.main(["check", "70017"])
+    assert seen["courses"] == ["70017"]

@@ -101,6 +101,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     for name, (_, help_text) in COMMANDS.items():
         p = sub.add_parser(name, help=help_text)
+        if name in ("check", "list"):
+            p.add_argument("modules", nargs="*", metavar="MODULE",
+                           help="Only these module codes (e.g. 70017); default: [scientia].courses")
         if name == "check":
             p.add_argument("--quiet", "--no-email", action="store_true", help="Skip any [notify] alert")
     args = parser.parse_args(argv)
@@ -113,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         handlers=[console, logging.FileHandler(cfg.LOG_DIR / "syllara.log")],
     )
     conf = cfg.load()
+    if getattr(args, "modules", None):
+        conf.courses = args.modules
     try:
         return COMMANDS[args.command][0](conf, args)
     except SessionExpired:

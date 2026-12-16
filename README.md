@@ -21,6 +21,7 @@ mkdir -p ~/.syllara && cp config.example.toml ~/.syllara/config.toml
 .venv/bin/scientia list        # all files it would download
 .venv/bin/scientia test-notify # shows a test notification
 .venv/bin/scientia check       # download new files and list them
+.venv/bin/scientia check 70017 # only module 70017 (also works with list; several codes allowed)
 ```
 
 ## Notifications
