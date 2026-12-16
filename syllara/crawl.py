@@ -41,7 +41,7 @@ def list_files(ctx: BrowserContext, conf: Config) -> list[FileEntry]:
 
     courses = list_courses(ctx, conf)
     if not courses:
-        log.warning("No courses matched; check [scraper].course_pattern with `syllara discover`.")
+        log.warning("No courses matched; check [scraper].course_pattern with `scientia discover`.")
     page = ctx.pages[0]
     entries: dict[str, FileEntry] = {}
     for name, url in courses.items():

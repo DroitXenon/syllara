@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Install (or reinstall) the daily `syllara check` launchd job for the current user.
+# Install (or reinstall) the daily `scientia check` launchd job for the current user.
 set -euo pipefail
 
 repo="${0:A:h:h}"
-bin="$repo/.venv/bin/syllara"
+bin="$repo/.venv/bin/scientia"
 label="com.syllara.check"
 dest="$HOME/Library/LaunchAgents/$label.plist"
 

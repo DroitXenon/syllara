@@ -17,15 +17,15 @@ mkdir -p ~/.syllara && cp config.example.toml ~/.syllara/config.toml
 ## First run
 
 ```sh
-.venv/bin/syllara login        # browser opens; log in to Scientia; it closes by itself
-.venv/bin/syllara list         # all files it would download
-.venv/bin/syllara test-notify  # shows a test notification
-.venv/bin/syllara check        # download new files and list them
+.venv/bin/scientia login       # browser opens; log in to Scientia; it closes by itself
+.venv/bin/scientia list        # all files it would download
+.venv/bin/scientia test-notify # shows a test notification
+.venv/bin/scientia check       # download new files and list them
 ```
 
 ## Notifications
 
-By default `syllara check` only prints the new files. For scheduled runs, set
+By default `scientia check` only prints the new files. For scheduled runs, set
 `[notify] method` in the config: `"mac"` (Notification Center), `"email"`
 (Gmail SMTP using the `[email]` section and a Keychain password), or `"none"`.
 Install `terminal-notifier` (`brew install terminal-notifier`) to make clicking the
@@ -34,15 +34,15 @@ notification open the download folder.
 ## Daily schedule (optional)
 
 ```sh
-scripts/install-launchd.sh     # runs `syllara check` at 08:00; catches up after sleep
+scripts/install-launchd.sh     # runs `scientia check` at 08:00; catches up after sleep
 ```
 
 Logs: `~/.syllara/logs/`. If the session expires, you'll get a "login expired"
-notification; run `syllara login` again.
+notification; run `scientia login` again.
 
 ## How it works
 
-- **Source**: Scientia's JSON API (`source = "api"`); `source = "html"` with `syllara discover`
+- **Source**: Scientia's JSON API (`source = "api"`); `source = "html"` with `scientia discover`
   is a generic page-scraping fallback.
 - **Session**: a persistent Chromium profile in `~/.syllara/profile`, plus `~/.syllara/cookies.json`.
 - **State**: `~/.syllara/state.db` (SQLite) records each downloaded URL and its SHA-256.

@@ -78,7 +78,7 @@ def send_relogin(conf: EmailConfig, login_url: str) -> None:
     send(
         conf,
         "Scientia: re-login needed",
-        f"Your Scientia session expired (redirected to {login_url}).\nRun: syllara login",
+        f"Your Scientia session expired (redirected to {login_url}).\nRun: scientia login",
         f"<p>Your Scientia session expired (redirected to <code>{html.escape(login_url)}</code>).</p>"
-        "<p>Run <code>syllara login</code> on your Mac.</p>",
+        "<p>Run <code>scientia login</code> on your Mac.</p>",
     )

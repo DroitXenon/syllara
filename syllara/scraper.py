@@ -1,7 +1,7 @@
 """Find courses and file links on Scientia pages.
 
 Scientia's markup differs per school, so link matching is driven by regexes in the
-`[scraper]` config section. Run `syllara discover` to see what the defaults pick up
+`[scraper]` config section. Run `scientia discover` to see what the defaults pick up
 and tune them; parsing works on rendered HTML so it can be tested against saved pages.
 """
 
