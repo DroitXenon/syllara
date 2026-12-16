@@ -10,7 +10,7 @@ source = "api"
 # year = "2627"
 
 [scraper]
-# Only used when source = "html". Run `syllara discover` to tune.
+# Only used when source = "html". Run `scientia discover` to tune.
 # courses_url = "https://scientia.example.edu/dashboard"   # defaults to base_url
 # course_pattern = '/(course|courses|subject|unit)/[^/?#]+/?(\?|$)'   # regex on course link hrefs
 # file_pattern = '\.(pdf|pptx?|docx?|xlsx?|zip)(\?|$)|/(download|file|resource)s?/'   # regex on file hrefs
@@ -20,7 +20,7 @@ source = "api"
 download_root = "~/Scientia"
 
 [notify]
-# "none": `syllara check` just lists new files in the terminal.
+# "none": `scientia check` just lists new files in the terminal.
 # "mac" (Notification Center) or "email" (uses [email] below) are for scheduled runs.
 method = "none"
 

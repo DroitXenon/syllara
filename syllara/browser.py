@@ -30,7 +30,7 @@ _LOGIN_HINT = re.compile(
 
 
 class SessionExpired(Exception):
-    """Scientia redirected to the SSO login page; the user needs to run `syllara login`."""
+    """Scientia redirected to the SSO login page; the user needs to run `scientia login`."""
 
 
 @contextmanager

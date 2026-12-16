@@ -1,4 +1,4 @@
-"""Command-line entry point: `syllara login | discover | list | check | test-notify`."""
+"""Command-line entry point: `scientia login | discover | list | check | test-notify`."""
 
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ COMMANDS = {
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="syllara", description=__doc__)
+    parser = argparse.ArgumentParser(prog="scientia", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name, (_, help_text) in COMMANDS.items():
         p = sub.add_parser(name, help=help_text)
@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return COMMANDS[args.command][0](conf, args)
     except SessionExpired:
-        print("Scientia session expired. Run `syllara login`.", file=sys.stderr)
+        print("Scientia session expired. Run `scientia login`.", file=sys.stderr)
         return 2
 
 

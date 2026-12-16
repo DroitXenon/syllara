@@ -100,10 +100,10 @@ def run(conf: Config, db_path: Path = DB_PATH, alert: bool = True, out: TextIO |
                     failures += 1
                     log.warning("Failed to download %s: %s", entry.url, e)
     except SessionExpired as e:
-        log.warning("Session expired (%s); run `syllara login`", e)
-        say("Your Scientia login has expired. Run: syllara login")
+        log.warning("Session expired (%s); run `scientia login`", e)
+        say("Your Scientia login has expired. Run: scientia login")
         if alert and conf.notify == "mac":
-            mac_notify.send("Scientia: login expired", "Run: syllara login")
+            mac_notify.send("Scientia: login expired", "Run: scientia login")
         elif alert and conf.notify == "email":
             notify.send_relogin(conf.email, str(e))
         return 2
