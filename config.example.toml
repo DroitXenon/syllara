@@ -19,8 +19,12 @@ source = "api"
 [storage]
 download_root = "~/Scientia"
 
+[notify]
+# "none": `syllara check` just lists new files in the terminal.
+# "mac" (Notification Center) or "email" (uses [email] below) are for scheduled runs.
+method = "none"
+
 [email]
-enabled = true
 to = "you@example.com"
 from = "you@gmail.com"
 smtp_host = "smtp.gmail.com"
