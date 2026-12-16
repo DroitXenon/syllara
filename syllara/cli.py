@@ -10,6 +10,7 @@ from . import config as cfg
 from . import check, mac_notify, notify
 from .browser import SessionExpired, interactive_login, open_context, open_portal
 from .crawl import list_files
+from .report import format_tree
 from .scraper import find_courses, find_files, parse_links
 
 
@@ -65,9 +66,7 @@ def cmd_discover(conf: cfg.Config, _args) -> int:
 def cmd_list(conf: cfg.Config, _args) -> int:
     with open_context() as ctx:
         files = list_files(ctx, conf)
-    for f in files:
-        print(f"{f.course} / {f.section or '-'} / {f.name}\n    {f.url}")
-    print(f"\n{len(files)} files")
+    print(format_tree(files))
     return 0
 
 
