@@ -6,13 +6,14 @@ import hashlib
 import logging
 import mimetypes
 import re
+import shutil
 from pathlib import Path
 
 from playwright.sync_api import BrowserContext
 
 from . import mac_notify, notify
 from .browser import SessionExpired, fetch_to_file, open_context
-from .config import DB_PATH, Config
+from .config import DB_PATH, HOME, Config
 from .crawl import list_files
 from .models import Downloaded, FileEntry
 from .organizer import available_path, sanitize, target_path
@@ -43,7 +44,7 @@ def _sha256_file(path: Path) -> str:
 
 
 def download_one(ctx: BrowserContext, conf: Config, store: Store, entry: FileEntry) -> Downloaded | None:
-    partial_dir = conf.download_root / ".partial"
+    partial_dir = HOME / "partial"  # outside download_root, which may be a synced folder
     partial_dir.mkdir(parents=True, exist_ok=True)
     tmp = partial_dir / hashlib.sha1(entry.url.encode()).hexdigest()
     try:
@@ -67,7 +68,7 @@ def _download_one(ctx: BrowserContext, conf: Config, store: Store, entry: FileEn
     else:
         path = available_path(target)
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp.rename(path)
+        shutil.move(tmp, path)
         log.info("Saved %s", path)
     store.record(entry, path, digest, size)
     return Downloaded(entry, path, digest, size, updated=previous is not None, summary=summarize(path))

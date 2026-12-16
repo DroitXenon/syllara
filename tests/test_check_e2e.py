@@ -45,6 +45,7 @@ def site(tmp_path: Path):
 def test_check_downloads_once_then_detects_updates(site, tmp_path, monkeypatch):
     root, url = site
     monkeypatch.setattr(browser, "PROFILE_DIR", tmp_path / "profile")
+    monkeypatch.setattr(check, "HOME", tmp_path)
     monkeypatch.setattr(browser, "COOKIES_PATH", tmp_path / "cookies.json")
     conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", notify="none")
     db = tmp_path / "state.db"
@@ -80,6 +81,7 @@ def test_in_page_login_form_counts_as_expired_session(site, tmp_path, monkeypatc
     root, url = site
     (root / "index.html").write_text('<form><input name="username"><input type="password"></form>')
     monkeypatch.setattr(browser, "PROFILE_DIR", tmp_path / "profile")
+    monkeypatch.setattr(check, "HOME", tmp_path)
     monkeypatch.setattr(browser, "COOKIES_PATH", tmp_path / "cookies.json")
     conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", notify="none")
     assert check.run(conf, db_path=tmp_path / "state.db") == 2
