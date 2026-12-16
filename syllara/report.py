@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from pathlib import Path
 
-from .models import Downloaded
+from .models import Downloaded, FileEntry
 
 
 def format_report(items: list[Downloaded], failures: int, root: Path) -> str:
@@ -28,4 +28,29 @@ def format_report(items: list[Downloaded], failures: int, root: Path) -> str:
     if failures:
         lines.append(f"\n{failures} file{'s' if failures != 1 else ''} failed to download; "
                      "see ~/.syllara/logs/syllara.log. They will be retried next time.")
+    return "\n".join(lines)
+
+
+def format_tree(entries: list[FileEntry]) -> str:
+    """Module -> category -> file tree, in the order Scientia lists them."""
+    tree: dict[str, dict[str, list[str]]] = {}
+    for e in entries:
+        tree.setdefault(e.course, {}).setdefault(e.section, []).append(e.name)
+
+    lines: list[str] = []
+    for course, sections in tree.items():
+        count = sum(len(names) for names in sections.values())
+        lines.append(f"{course} ({count} file{'s' if count != 1 else ''})")
+        for i, (section, names) in enumerate(sections.items()):
+            last_section = i == len(sections) - 1
+            if section:
+                lines.append(f"{'└── ' if last_section else '├── '}{section}")
+                indent = "    " if last_section else "│   "
+            else:
+                indent = ""
+            for j, name in enumerate(names):
+                lines.append(f"{indent}{'└── ' if j == len(names) - 1 else '├── '}{name}")
+        lines.append("")
+    n = len(entries)
+    lines.append(f"{n} file{'s' if n != 1 else ''}")
     return "\n".join(lines)

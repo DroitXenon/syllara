@@ -21,3 +21,28 @@ def test_report_groups_by_module():
 def test_report_nothing_new_with_failure():
     out = format_report([], 1, Path("/C"))
     assert out.startswith("No new files.\n\n1 file failed to download")
+
+
+def test_tree():
+    from syllara.models import FileEntry
+    from syllara.report import format_tree
+
+    entries = [
+        FileEntry("u1", "Outline.pdf", "70017 Ledgers", "Admin"),
+        FileEntry("u2", "L1.pdf", "70017 Ledgers", "Lecture"),
+        FileEntry("u3", "L2.pdf", "70017 Ledgers", "Lecture"),
+        FileEntry("u4", "notes.pdf", "70028 RL", ""),
+    ]
+    assert format_tree(entries) == (
+        "70017 Ledgers (3 files)\n"
+        "├── Admin\n"
+        "│   └── Outline.pdf\n"
+        "└── Lecture\n"
+        "    ├── L1.pdf\n"
+        "    └── L2.pdf\n"
+        "\n"
+        "70028 RL (1 file)\n"
+        "└── notes.pdf\n"
+        "\n"
+        "4 files"
+    )
