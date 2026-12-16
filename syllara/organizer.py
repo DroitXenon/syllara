@@ -19,7 +19,8 @@ def sanitize(part: str) -> str:
 def target_path(root: Path, entry: FileEntry) -> Path:
     parts = [sanitize(entry.course)]
     if entry.section:
-        parts.append(sanitize(entry.section))
+        # "/" in a section means nested folders, e.g. "Exercises/01 Coursework".
+        parts.extend(sanitize(p) for p in entry.section.split("/") if p.strip())
     return root.joinpath(*parts, sanitize(entry.name))
 
 

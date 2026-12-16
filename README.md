@@ -1,7 +1,12 @@
 # syllara
 
-Checks Imperial DoC Scientia once a day, downloads new module files into
-`<download_root>/<code> <module>/<category>/`, and lists them in the terminal.
+Checks Imperial DoC Scientia once a day, downloads new files from every tab of each module (Materials, Exercises,
+Past papers) into `<download_root>/<code> <module>/<category>/`, and lists them in the terminal.
+
+- **Materials:** one folder per Scientia category (Lecture, Tutorials, ...)
+- **Exercises:** `Exercises/<nn> <title>/` with Spec, Supplementary, Model answer, your
+  submissions and marker feedback (whichever exist)
+- **Past Papers:** `2024-25.pdf` plus `2024-25 feedback.pdf` where examiners published feedback
 
 ## Setup
 

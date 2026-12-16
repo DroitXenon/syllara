@@ -30,3 +30,8 @@ def test_available_path_versions(tmp_path: Path):
     assert v1.name == "Notes (2026-11-15).pdf"
     v1.touch()
     assert available_path(p, d).name == "Notes (2026-11-15 2).pdf"
+
+
+def test_target_path_nested_section(tmp_path: Path):
+    e = FileEntry(url="u", name="Spec.pdf", course="70028 RL", section="Exercises/01 MDPs")
+    assert target_path(tmp_path, e) == tmp_path / "70028 RL" / "Exercises" / "01 MDPs" / "Spec.pdf"
