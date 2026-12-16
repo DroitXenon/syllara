@@ -34,6 +34,27 @@ def parse_resources(items: list[dict], base_url: str, course: str) -> list[FileE
     return files
 
 
+def _year_label(code: str) -> str:
+    """"2425" -> "2024-25"."""
+    if len(code) == 4 and code.isdigit():
+        return f"20{code[:2]}-{code[2:]}"
+    return code
+
+
+def parse_past_papers(items: list[dict], base_url: str, course: str) -> list[FileEntry]:
+    """Turn /api/past-papers items into FileEntries, newest year first."""
+    papers = sorted(items, key=lambda i: str(i.get("year", "")), reverse=True)
+    return [
+        FileEntry(
+            url=f"{base_url}/api/past-papers/{it['id']}/file",
+            name=f"{_year_label(str(it.get('year', it['id'])))}.pdf",
+            course=course,
+            section="Past Papers",
+        )
+        for it in papers
+    ]
+
+
 def _get_json(ctx: BrowserContext, url: str):
     resp = ctx.request.get(url, timeout=60_000)
     if resp.status in (401, 403):
@@ -59,4 +80,6 @@ def list_files(ctx: BrowserContext, base_url: str, year: str, codes: list[str]) 
         course = module_title(ctx, base_url, year, code)
         items = _get_json(ctx, f"{base_url}/api/resources?year={year}&course={code}")
         entries.extend(parse_resources(items, base_url, course))
+        papers = _get_json(ctx, f"{base_url}/api/past-papers?module_code={code}")
+        entries.extend(parse_past_papers(papers, base_url, course))
     return entries
