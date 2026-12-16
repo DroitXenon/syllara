@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from syllara import browser, check
-from syllara.config import Config, EmailConfig
+from syllara.config import Config
 from syllara.store import Store
 
 DASHBOARD = '<h2>Courses</h2><a href="/courses/MATH101/">MATH101 Calculus</a>'
@@ -46,7 +46,7 @@ def test_check_downloads_once_then_detects_updates(site, tmp_path, monkeypatch):
     root, url = site
     monkeypatch.setattr(browser, "PROFILE_DIR", tmp_path / "profile")
     monkeypatch.setattr(browser, "COOKIES_PATH", tmp_path / "cookies.json")
-    conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", email=EmailConfig(enabled=False))
+    conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", notify="none")
     db = tmp_path / "state.db"
 
     assert check.run(conf, db_path=db) == 0
@@ -81,6 +81,6 @@ def test_in_page_login_form_counts_as_expired_session(site, tmp_path, monkeypatc
     (root / "index.html").write_text('<form><input name="username"><input type="password"></form>')
     monkeypatch.setattr(browser, "PROFILE_DIR", tmp_path / "profile")
     monkeypatch.setattr(browser, "COOKIES_PATH", tmp_path / "cookies.json")
-    conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", email=EmailConfig(enabled=False))
+    conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", notify="none")
     assert check.run(conf, db_path=tmp_path / "state.db") == 2
     assert not (tmp_path / "Scientia").exists()

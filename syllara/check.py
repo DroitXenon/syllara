@@ -1,4 +1,4 @@
-"""The daily job: find new files, download, organize, record, email."""
+"""The daily job: find new files, download, organize, record, notify."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from playwright.sync_api import BrowserContext
 
-from . import notify
+from . import mac_notify, notify
 from .browser import SessionExpired, fetch_to_file, open_context
 from .config import DB_PATH, Config
 from .crawl import list_files
@@ -73,7 +73,7 @@ def _download_one(ctx: BrowserContext, conf: Config, store: Store, entry: FileEn
     return Downloaded(entry, path, digest, size, updated=previous is not None, summary=summarize(path))
 
 
-def run(conf: Config, db_path: Path = DB_PATH, send_email: bool = True) -> int:
+def run(conf: Config, db_path: Path = DB_PATH, alert: bool = True) -> int:
     store = Store(db_path)
     downloaded: list[Downloaded] = []
     failures = 0
@@ -94,14 +94,18 @@ def run(conf: Config, db_path: Path = DB_PATH, send_email: bool = True) -> int:
                     log.warning("Failed to download %s: %s", entry.url, e)
     except SessionExpired as e:
         log.error("Session expired (%s); run `syllara login`", e)
-        if send_email and conf.email.enabled:
+        if alert and conf.notify == "mac":
+            mac_notify.send("Scientia: login expired", "Run: syllara login")
+        elif alert and conf.notify == "email":
             notify.send_relogin(conf.email, str(e))
         return 2
     finally:
         store.close()
 
     log.info("Downloaded %d new file(s), %d failure(s)", len(downloaded), failures)
-    if send_email and conf.email.enabled and (downloaded or conf.email.send_when_empty):
+    if alert and conf.notify == "mac" and downloaded:
+        mac_notify.send(*mac_notify.summary(downloaded), open_path=conf.download_root)
+    elif alert and conf.notify == "email" and (downloaded or conf.email.send_when_empty):
         notify.send(conf.email, *notify.build_digest(downloaded))
         log.info("Digest emailed to %s", conf.email.to)
     return 1 if failures else 0

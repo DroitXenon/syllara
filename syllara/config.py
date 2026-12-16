@@ -19,7 +19,6 @@ DISCOVER_DIR = HOME / "discover"
 
 @dataclass
 class EmailConfig:
-    enabled: bool = True
     to: str = ""
     sender: str = ""
     smtp_host: str = "smtp.gmail.com"
@@ -45,6 +44,7 @@ class Config:
     scraper: ScraperConfig = field(default_factory=ScraperConfig)
     download_root: Path = Path("~/Scientia").expanduser()
     email: EmailConfig = field(default_factory=EmailConfig)
+    notify: str = "mac"  # "mac" (Notification Center), "email", or "none"
 
 
 def load(path: Path = CONFIG_PATH) -> Config:
@@ -66,9 +66,9 @@ def load(path: Path = CONFIG_PATH) -> Config:
             file_pattern=scr.get("file_pattern", DEFAULT_FILE_PATTERN),
             course_subpaths=list(scr.get("course_subpaths", [])),
         ),
+        notify=data.get("notify", {}).get("method", "mac"),
         download_root=Path(data.get("storage", {}).get("download_root", "~/Scientia")).expanduser(),
         email=EmailConfig(
-            enabled=email.get("enabled", True),
             to=email.get("to", ""),
             sender=email.get("from", ""),
             smtp_host=email.get("smtp_host", "smtp.gmail.com"),

@@ -19,8 +19,11 @@ source = "api"
 [storage]
 download_root = "~/Scientia"
 
+[notify]
+# "mac" (Notification Center), "email" (uses [email] below), or "none"
+method = "mac"
+
 [email]
-enabled = true
 to = "you@example.com"
 from = "you@gmail.com"
 smtp_host = "smtp.gmail.com"
