@@ -7,7 +7,8 @@ from urllib.parse import urljoin
 
 from playwright.sync_api import BrowserContext, Page
 
-from .browser import SessionExpired, looks_like_login, open_portal
+from . import scientia_api
+from .browser import SessionExpired, on_login_page, open_portal
 from .config import Config
 from .models import FileEntry
 from .scraper import find_courses, find_files
@@ -17,7 +18,7 @@ log = logging.getLogger(__name__)
 
 def _load(page: Page, url: str, base_url: str) -> str:
     page.goto(url, wait_until="networkidle")
-    if looks_like_login(page.url, base_url):
+    if on_login_page(page, base_url):
         raise SessionExpired(page.url)
     return page.content()
 
@@ -31,13 +32,22 @@ def list_courses(ctx: BrowserContext, conf: Config) -> dict[str, str]:
 
 
 def list_files(ctx: BrowserContext, conf: Config) -> list[FileEntry]:
+    if conf.source == "api":
+        if not conf.courses:
+            raise SystemExit("Set [scientia].courses to your module codes, e.g. [\"70017\"].")
+        open_portal(ctx, conf.base_url)  # raises SessionExpired if logged out
+        year = conf.year or scientia_api.academic_year()
+        return scientia_api.list_files(ctx, conf.base_url, year, conf.courses)
+
     courses = list_courses(ctx, conf)
     if not courses:
         log.warning("No courses matched; check [scraper].course_pattern with `syllara discover`.")
     page = ctx.pages[0]
     entries: dict[str, FileEntry] = {}
     for name, url in courses.items():
-        pages = [url] + [urljoin(url.rstrip("/") + "/", sub) for sub in conf.scraper.course_subpaths]
+        root = url.rstrip("/")
+        pages = [url] + [urljoin(root + "/", sub) for sub in conf.scraper.course_subpaths
+                         if not root.endswith("/" + sub.strip("/"))]
         for page_url in pages:
             try:
                 html = _load(page, page_url, conf.base_url)

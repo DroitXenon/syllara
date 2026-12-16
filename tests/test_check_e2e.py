@@ -45,7 +45,8 @@ def site(tmp_path: Path):
 def test_check_downloads_once_then_detects_updates(site, tmp_path, monkeypatch):
     root, url = site
     monkeypatch.setattr(browser, "PROFILE_DIR", tmp_path / "profile")
-    conf = Config(base_url=url, download_root=tmp_path / "Scientia", email=EmailConfig(enabled=False))
+    monkeypatch.setattr(browser, "COOKIES_PATH", tmp_path / "cookies.json")
+    conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", email=EmailConfig(enabled=False))
     db = tmp_path / "state.db"
 
     assert check.run(conf, db_path=db) == 0
@@ -73,3 +74,13 @@ def test_check_downloads_once_then_detects_updates(site, tmp_path, monkeypatch):
     assert check.run(conf, db_path=db) == 0
     names = sorted(p.name for p in lecture.parent.iterdir())
     assert len(names) == 2 and names[0].startswith("Lecture 1 (") and names[1] == "Lecture 1.pdf"
+
+
+def test_in_page_login_form_counts_as_expired_session(site, tmp_path, monkeypatch):
+    root, url = site
+    (root / "index.html").write_text('<form><input name="username"><input type="password"></form>')
+    monkeypatch.setattr(browser, "PROFILE_DIR", tmp_path / "profile")
+    monkeypatch.setattr(browser, "COOKIES_PATH", tmp_path / "cookies.json")
+    conf = Config(base_url=url, source="html", download_root=tmp_path / "Scientia", email=EmailConfig(enabled=False))
+    assert check.run(conf, db_path=tmp_path / "state.db") == 2
+    assert not (tmp_path / "Scientia").exists()

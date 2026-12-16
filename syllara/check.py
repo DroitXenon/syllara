@@ -11,7 +11,7 @@ from pathlib import Path
 from playwright.sync_api import BrowserContext
 
 from . import notify
-from .browser import SessionExpired, fetch, open_context
+from .browser import SessionExpired, fetch_to_file, open_context
 from .config import DB_PATH, Config
 from .crawl import list_files
 from .models import Downloaded, FileEntry
@@ -34,9 +34,26 @@ def _with_extension(name: str, headers: dict[str, str]) -> str:
     return name + (mimetypes.guess_extension(ctype) or "") if ctype and ctype != "text/html" else name
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def download_one(ctx: BrowserContext, conf: Config, store: Store, entry: FileEntry) -> Downloaded | None:
-    body, headers = fetch(ctx, entry.url)
-    digest = hashlib.sha256(body).hexdigest()
+    partial_dir = conf.download_root / ".partial"
+    partial_dir.mkdir(parents=True, exist_ok=True)
+    tmp = partial_dir / hashlib.sha1(entry.url.encode()).hexdigest()
+    try:
+        return _download_one(ctx, conf, store, entry, tmp)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _download_one(ctx: BrowserContext, conf: Config, store: Store, entry: FileEntry, tmp: Path) -> Downloaded | None:
+    digest, size, headers = fetch_to_file(ctx, entry.url, tmp)
     previous = store.get(entry.url)
     if previous is not None and previous["sha256"] == digest:
         store.touch_version(entry)
@@ -45,17 +62,15 @@ def download_one(ctx: BrowserContext, conf: Config, store: Store, entry: FileEnt
     entry = FileEntry(entry.url, sanitize(_with_extension(entry.name, headers)), entry.course,
                       entry.section, entry.remote_version)
     target = target_path(conf.download_root, entry)
-    if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
+    if target.exists() and _sha256_file(target) == digest:
         path = target  # already on disk (e.g. state DB was reset); don't write a duplicate
     else:
         path = available_path(target)
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".part")
-        tmp.write_bytes(body)
         tmp.rename(path)
         log.info("Saved %s", path)
-    store.record(entry, path, digest, len(body))
-    return Downloaded(entry, path, digest, len(body), updated=previous is not None, summary=summarize(path))
+    store.record(entry, path, digest, size)
+    return Downloaded(entry, path, digest, size, updated=previous is not None, summary=summarize(path))
 
 
 def run(conf: Config, db_path: Path = DB_PATH, send_email: bool = True) -> int:
