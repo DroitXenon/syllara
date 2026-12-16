@@ -40,6 +40,8 @@ class ScraperConfig:
 class Config:
     base_url: str
     courses: list[str] = field(default_factory=list)
+    source: str = "api"  # "api" (Scientia's JSON API) or "html" (generic page scraping)
+    year: str = ""  # academic year code like "2627"; empty = current year
     scraper: ScraperConfig = field(default_factory=ScraperConfig)
     download_root: Path = Path("~/Scientia").expanduser()
     email: EmailConfig = field(default_factory=EmailConfig)
@@ -55,7 +57,9 @@ def load(path: Path = CONFIG_PATH) -> Config:
     base_url = sci["base_url"].rstrip("/")
     return Config(
         base_url=base_url,
-        courses=list(sci.get("courses", [])),
+        courses=[str(c) for c in sci.get("courses", [])],
+        source=sci.get("source", "api"),
+        year=str(sci.get("year", "")),
         scraper=ScraperConfig(
             courses_url=scr.get("courses_url") or base_url,
             course_pattern=scr.get("course_pattern", DEFAULT_COURSE_PATTERN),

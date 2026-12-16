@@ -1,13 +1,16 @@
 # Copy to ~/.syllara/config.toml and edit.
 
 [scientia]
-# Landing page of your school's Scientia portal (after SSO).
-base_url = "https://scientia.example.edu"
-# Course codes/names to watch. Empty = all courses found.
-courses = []
+base_url = "https://scientia.doc.ic.ac.uk"
+# Module codes to watch.
+courses = ["70017", "70028"]
+# "api" reads Scientia's JSON API (recommended); "html" uses the generic [scraper] patterns.
+source = "api"
+# Academic year code; leave unset for the current year (e.g. "2627" for 2026-27).
+# year = "2627"
 
 [scraper]
-# Run `syllara discover` after `syllara login` and tune these until `syllara list` looks right.
+# Only used when source = "html". Run `syllara discover` to tune.
 # courses_url = "https://scientia.example.edu/dashboard"   # defaults to base_url
 # course_pattern = '/(course|courses|subject|unit)/[^/?#]+/?(\?|$)'   # regex on course link hrefs
 # file_pattern = '\.(pdf|pptx?|docx?|xlsx?|zip)(\?|$)|/(download|file|resource)s?/'   # regex on file hrefs
