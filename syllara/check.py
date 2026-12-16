@@ -84,7 +84,7 @@ def run(conf: Config, db_path: Path = DB_PATH, alert: bool = True, out: TextIO |
     failures = 0
     try:
         with open_context() as ctx:
-            say("Checking Scientia...")
+            say(f"Checking Scientia ({', '.join(conf.courses) or 'all modules'})...")
             entries = list_files(ctx, conf)
             log.info("Found %d files on Scientia", len(entries))
             pending = [e for e in entries if store.needs_download(e)]
