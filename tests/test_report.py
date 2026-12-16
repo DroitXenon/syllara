@@ -44,5 +44,20 @@ def test_tree():
         "70028 RL (1 file)\n"
         "└── notes.pdf\n"
         "\n"
-        "4 files"
+        "4 files, all downloaded."
+    )
+
+
+def test_tree_marks_pending_files():
+    from syllara.models import FileEntry
+    from syllara.report import format_tree
+
+    entries = [FileEntry("u1", "L1.pdf", "70017 Ledgers", "Lecture"), FileEntry("u2", "L2.pdf", "70017 Ledgers", "Lecture")]
+    assert format_tree(entries, {"u2": "not downloaded"}) == (
+        "70017 Ledgers (2 files, 1 not downloaded)\n"
+        "└── Lecture\n"
+        "    ├── L1.pdf\n"
+        "    └── L2.pdf  [not downloaded]\n"
+        "\n"
+        "2 files, 1 not downloaded yet. Run `scientia check` to download them."
     )
