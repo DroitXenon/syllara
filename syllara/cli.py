@@ -72,7 +72,7 @@ def cmd_list(conf: cfg.Config, _args) -> int:
 
 
 def cmd_check(conf: cfg.Config, args) -> int:
-    return check.run(conf, alert=not args.quiet)
+    return check.run(conf, alert=not args.quiet, out=sys.stdout)
 
 
 def cmd_test_notify(conf: cfg.Config, _args) -> int:
@@ -91,7 +91,7 @@ COMMANDS = {
     "login": (cmd_login, "Open a browser to sign in to Scientia (SSO/MFA) and save the session"),
     "discover": (cmd_discover, "Save Scientia pages and show what the scraper patterns match"),
     "list": (cmd_list, "List files found on Scientia without downloading"),
-    "check": (cmd_check, "Download new files and notify you (the daily job)"),
+    "check": (cmd_check, "Download new files and list them"),
     "test-notify": (cmd_test_notify, "Send a test notification using the [notify] settings"),
 }
 
@@ -102,13 +102,15 @@ def main(argv: list[str] | None = None) -> int:
     for name, (_, help_text) in COMMANDS.items():
         p = sub.add_parser(name, help=help_text)
         if name == "check":
-            p.add_argument("--quiet", "--no-email", action="store_true", help="Skip the notification")
+            p.add_argument("--quiet", "--no-email", action="store_true", help="Skip any [notify] alert")
     args = parser.parse_args(argv)
     cfg.LOG_DIR.mkdir(parents=True, exist_ok=True)
+    console = logging.StreamHandler()
+    console.setLevel(logging.ERROR)  # commands print their own output; full detail goes to the log file
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-        handlers=[logging.StreamHandler(), logging.FileHandler(cfg.LOG_DIR / "syllara.log")],
+        handlers=[console, logging.FileHandler(cfg.LOG_DIR / "syllara.log")],
     )
     conf = cfg.load()
     try:

@@ -44,7 +44,7 @@ class Config:
     scraper: ScraperConfig = field(default_factory=ScraperConfig)
     download_root: Path = Path("~/Scientia").expanduser()
     email: EmailConfig = field(default_factory=EmailConfig)
-    notify: str = "mac"  # "mac" (Notification Center), "email", or "none"
+    notify: str = "none"  # "none" (just the terminal output), "mac" (Notification Center), or "email"
 
 
 def load(path: Path = CONFIG_PATH) -> Config:
@@ -66,7 +66,7 @@ def load(path: Path = CONFIG_PATH) -> Config:
             file_pattern=scr.get("file_pattern", DEFAULT_FILE_PATTERN),
             course_subpaths=list(scr.get("course_subpaths", [])),
         ),
-        notify=data.get("notify", {}).get("method", "mac"),
+        notify=data.get("notify", {}).get("method", "none"),
         download_root=Path(data.get("storage", {}).get("download_root", "~/Scientia")).expanduser(),
         email=EmailConfig(
             to=email.get("to", ""),

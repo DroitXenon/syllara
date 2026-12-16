@@ -1,7 +1,7 @@
 # syllara
 
 Checks Imperial DoC Scientia once a day, downloads new module files into
-`~/Scientia/<code> <module>/<category>/`, and shows a macOS notification.
+`<download_root>/<code> <module>/<category>/`, and lists them in the terminal.
 
 ## Setup
 
@@ -20,17 +20,18 @@ mkdir -p ~/.syllara && cp config.example.toml ~/.syllara/config.toml
 .venv/bin/syllara login        # browser opens; log in to Scientia; it closes by itself
 .venv/bin/syllara list         # all files it would download
 .venv/bin/syllara test-notify  # shows a test notification
-.venv/bin/syllara check        # download + notify (--quiet to skip the notification)
+.venv/bin/syllara check        # download new files and list them
 ```
 
 ## Notifications
 
-`[notify] method` in the config: `"mac"` (default, Notification Center), `"email"`
+By default `syllara check` only prints the new files. For scheduled runs, set
+`[notify] method` in the config: `"mac"` (Notification Center), `"email"`
 (Gmail SMTP using the `[email]` section and a Keychain password), or `"none"`.
 Install `terminal-notifier` (`brew install terminal-notifier`) to make clicking the
-notification open `~/Scientia`.
+notification open the download folder.
 
-## Daily schedule
+## Daily schedule (optional)
 
 ```sh
 scripts/install-launchd.sh     # runs `syllara check` at 08:00; catches up after sleep

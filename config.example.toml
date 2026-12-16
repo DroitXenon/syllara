@@ -20,8 +20,9 @@ source = "api"
 download_root = "~/Scientia"
 
 [notify]
-# "mac" (Notification Center), "email" (uses [email] below), or "none"
-method = "mac"
+# "none": `syllara check` just lists new files in the terminal.
+# "mac" (Notification Center) or "email" (uses [email] below) are for scheduled runs.
+method = "none"
 
 [email]
 to = "you@example.com"
